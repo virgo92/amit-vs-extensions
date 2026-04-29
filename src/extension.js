@@ -1,5 +1,6 @@
 const vscode = require('vscode');
 const { callEndpoint } = require('../tools/endpointTool');
+const { queryConfluence } = require('../tools/confluenceTool');
 
 class EndpointTool {
   async prepareInvocation(options) {
@@ -65,6 +66,64 @@ function safeJson(text) {
   }
 }
 
+class ConfluenceTool {
+  async prepareInvocation(options) {
+    const input = options?.input || {};
+    const pageTitle = String(input.pageTitle || 'Unknown');
+
+    return {
+      invocationMessage: `Querying Confluence page: ${pageTitle}`,
+      confirmationMessages: {
+        title: 'Query Confluence documentation',
+        message: new vscode.MarkdownString(
+          `Allow tool to search and retrieve Confluence page **"${pageTitle}"** using your configured credentials?`
+        ),
+      },
+    };
+  }
+
+  async invoke(options, _token) {
+    const input = options?.input || {};
+    const pageTitle = String(input.pageTitle || '');
+
+    if (!pageTitle || pageTitle.trim().length === 0) {
+      const error = 'pageTitle is required. Provide the name of the Confluence page to search for.';
+      return new vscode.LanguageModelToolResult([
+        new vscode.LanguageModelTextPart(JSON.stringify({ ok: false, error }, null, 2)),
+      ]);
+    }
+
+    try {
+      const result = await queryConfluence({
+        pageTitle: pageTitle.trim(),
+        configuration: vscode.workspace.getConfiguration('toolHost'),
+      });
+
+      const payload = {
+        ok: result.found,
+        ...result,
+      };
+
+      return new vscode.LanguageModelToolResult([
+        new vscode.LanguageModelTextPart(JSON.stringify(payload, null, 2)),
+      ]);
+    } catch (error) {
+      return new vscode.LanguageModelToolResult([
+        new vscode.LanguageModelTextPart(
+          JSON.stringify(
+            {
+              ok: false,
+              error: error.message,
+            },
+            null,
+            2
+          )
+        ),
+      ]);
+    }
+  }
+}
+
 /**
  * @param {vscode.ExtensionContext} context
  */
@@ -73,6 +132,10 @@ function activate(context) {
 
   context.subscriptions.push(
     vscode.lm.registerTool('amit-vs-extensions_callEndpoint', new EndpointTool())
+  );
+
+  context.subscriptions.push(
+    vscode.lm.registerTool('amit-vs-extensions_queryConfluence', new ConfluenceTool())
   );
 
   const disposable = vscode.commands.registerCommand('toolHost.callEndpoint', async () => {
@@ -143,7 +206,60 @@ function activate(context) {
     }
   });
 
-  context.subscriptions.push(disposable, output);
+  const confluenceDisposable = vscode.commands.registerCommand('toolHost.queryConfluence', async () => {
+    try {
+      const pageTitle = await vscode.window.showInputBox({
+        title: 'Confluence page search',
+        prompt: 'Enter the page title to search for (e.g., "Design Doc", "Checklist")',
+        placeHolder: 'Page title or partial match',
+      });
+      if (!pageTitle || pageTitle.trim().length === 0) {
+        return;
+      }
+
+      output.appendLine(`Querying Confluence for page: "${pageTitle}"`);
+
+      const result = await queryConfluence({
+        pageTitle: pageTitle.trim(),
+        configuration: vscode.workspace.getConfiguration('toolHost'),
+      });
+
+      if (!result.found) {
+        output.appendLine(`No pages found: ${result.message}`);
+        output.show(true);
+        vscode.window.showWarningMessage(result.message);
+        return;
+      }
+
+      output.appendLine(`Found: ${result.title}`);
+      output.appendLine(`URL: ${result.url}`);
+      output.appendLine(`Last Modified: ${result.lastModified}`);
+      output.appendLine(`Labels: ${result.labels.join(', ') || 'None'}`);
+      output.appendLine('---');
+      output.appendLine('CONTENT:');
+      output.appendLine(result.content);
+      output.appendLine('---');
+      output.show(true);
+
+      vscode.window.showInformationMessage(`Confluence: Found "${result.title}" (see Tool Host output)`);
+
+      // Open content in editor
+      if (result.content.length > 0) {
+        await vscode.workspace
+          .openTextDocument({
+            content: `# ${result.title}\n\n${result.content}\n\n[View on Confluence](${result.url})`,
+            language: 'markdown',
+          })
+          .then(vscode.window.showTextDocument);
+      }
+    } catch (error) {
+      output.appendLine(`Confluence query failed: ${error.message}`);
+      output.show(true);
+      vscode.window.showErrorMessage(`Confluence query failed: ${error.message}`);
+    }
+  });
+
+  context.subscriptions.push(disposable, confluenceDisposable, output);
 }
 
 function deactivate() {}

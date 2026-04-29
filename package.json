@@ -1,7 +1,7 @@
 {
   "name": "amit-vs-extensions",
-  "displayName": "Tool Host - Endpoint Caller",
-  "description": "A VS Code extension that provides HTTP/HTTPS endpoint calling with TLS/mTLS support. Perfect for API development, microservices testing, and integrations.",
+  "displayName": "Tool Host - Endpoint & Confluence",
+  "description": "A VS Code extension providing HTTP/HTTPS endpoint calling and Confluence documentation integration with TLS/mTLS support.",
   "version": "1.0.0",
   "publisher": "amit",
   "engines": {
@@ -20,7 +20,10 @@
     "mtls",
     "rest",
     "testing",
-    "integration"
+    "integration",
+    "confluence",
+    "documentation",
+    "wiki"
   ],
   "author": "Amit",
   "categories": [
@@ -29,7 +32,9 @@
   ],
   "activationEvents": [
     "onCommand:toolHost.callEndpoint",
-    "onLanguageModelTool:amit-vs-extensions_callEndpoint"
+    "onCommand:toolHost.queryConfluence",
+    "onLanguageModelTool:amit-vs-extensions_callEndpoint",
+    "onLanguageModelTool:amit-vs-extensions_queryConfluence"
   ],
   "main": "./src/extension.js",
   "contributes": {
@@ -37,6 +42,10 @@
       {
         "command": "toolHost.callEndpoint",
         "title": "Tool Host: Call Endpoint"
+      },
+      {
+        "command": "toolHost.queryConfluence",
+        "title": "Tool Host: Query Confluence"
       }
     ],
     "configuration": {
@@ -73,6 +82,51 @@
           "description": "Optional absolute path to custom CA PEM file."
         },
         "toolHost.tls.rejectUnauthorized": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to validate server TLS certificates. Keep true in production."
+        },
+        "confluence.baseUrl": {
+          "type": "string",
+          "default": "https://confluence.example.com",
+          "description": "Base URL for Confluence instance. Example: https://confluence.example.com"
+        },
+        "confluence.username": {
+          "type": "string",
+          "default": "",
+          "description": "Confluence username or email for authentication."
+        },
+        "confluence.apiToken": {
+          "type": "string",
+          "default": "",
+          "description": "Confluence API token or password for authentication. Use API tokens for cloud instances."
+        },
+        "confluence.timeoutMs": {
+          "type": "number",
+          "default": 30000,
+          "description": "Request timeout in milliseconds for Confluence queries."
+        },
+        "confluence.tls.certPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional absolute path to client certificate PEM file for mTLS with Confluence."
+        },
+        "confluence.tls.keyPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional absolute path to client private key PEM file for mTLS."
+        },
+        "confluence.tls.passphrase": {
+          "type": "string",
+          "default": "",
+          "description": "Optional passphrase for encrypted private key."
+        },
+        "confluence.tls.caPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional absolute path to custom CA PEM file."
+        },
+        "confluence.tls.rejectUnauthorized": {
           "type": "boolean",
           "default": true,
           "description": "Whether to validate server TLS certificates. Keep true in production."
@@ -129,6 +183,27 @@
             }
           },
           "required": []
+        }
+      },
+      {
+        "name": "amit-vs-extensions_queryConfluence",
+        "displayName": "Query Confluence",
+        "toolReferenceName": "queryConfluence",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(book)",
+        "userDescription": "Search and retrieve content from Confluence pages.",
+        "modelDescription": "Searches Confluence for a page by title and retrieves its content. Useful for accessing design docs, checklists, and other documentation. Returns page title, URL, content, labels, and last modified date. Uses configured Confluence base URL, credentials, and optional TLS certificates.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "pageTitle": {
+              "type": "string",
+              "description": "The title or partial title of the Confluence page to search for. Examples: 'Design Doc', 'Checklist', 'API Guidelines'"
+            }
+          },
+          "required": [
+            "pageTitle"
+          ]
         }
       }
     ]
