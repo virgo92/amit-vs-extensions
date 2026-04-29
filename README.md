@@ -130,6 +130,8 @@ For local development and testing, see the [Development Setup Guide](./dev/DEV_S
 
 For Confluence integration setup, see the [Confluence Setup Guide](./dev/CONFLUENCE_SETUP.md).
 
+For configuring settings and certificates, see the [Settings Configuration Guide](./dev/SETTINGS_GUIDE.md).
+
 To contribute, please read [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## Use Cases

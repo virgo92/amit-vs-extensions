@@ -54,82 +54,134 @@
         "toolHost.baseUrl": {
           "type": "string",
           "default": "https://api.example.com",
-          "description": "Base URL for the endpoint caller tool. Example: https://api.example.com"
+          "description": "Base URL for the endpoint caller tool. Example: https://api.example.com",
+          "order": 1
         },
         "toolHost.timeoutMs": {
           "type": "number",
           "default": 30000,
-          "description": "Request timeout in milliseconds."
+          "description": "Request timeout in milliseconds.",
+          "order": 2
         },
         "toolHost.tls.certPath": {
           "type": "string",
           "default": "",
-          "description": "Optional absolute path to client certificate PEM file for mTLS."
+          "description": "Absolute path to client certificate PEM file for mTLS. Example: /path/to/cert.pem",
+          "order": 10
+        },
+        "toolHost.tls.cert": {
+          "type": "string",
+          "default": "",
+          "description": "Client certificate in PEM format (multiline). Paste your certificate content here (paste the entire -----BEGIN CERTIFICATE----- ... -----END CERTIFICATE----- block).",
+          "order": 11
         },
         "toolHost.tls.keyPath": {
           "type": "string",
           "default": "",
-          "description": "Optional absolute path to client private key PEM file for mTLS."
+          "description": "Absolute path to client private key PEM file for mTLS. Example: /path/to/key.pem",
+          "order": 12
+        },
+        "toolHost.tls.key": {
+          "type": "string",
+          "default": "",
+          "description": "Client private key in PEM format (multiline). Paste your private key content here (paste the entire -----BEGIN PRIVATE KEY----- ... -----END PRIVATE KEY----- block).",
+          "order": 13
         },
         "toolHost.tls.passphrase": {
           "type": "string",
           "default": "",
-          "description": "Optional passphrase for encrypted private key."
+          "description": "Passphrase for encrypted private key.",
+          "order": 14
         },
         "toolHost.tls.caPath": {
           "type": "string",
           "default": "",
-          "description": "Optional absolute path to custom CA PEM file."
+          "description": "Absolute path to custom CA certificate PEM file. Example: /path/to/ca.pem",
+          "order": 15
+        },
+        "toolHost.tls.ca": {
+          "type": "string",
+          "default": "",
+          "description": "CA certificate in PEM format (multiline). Paste your CA certificate content here.",
+          "order": 16
         },
         "toolHost.tls.rejectUnauthorized": {
           "type": "boolean",
           "default": true,
-          "description": "Whether to validate server TLS certificates. Keep true in production."
+          "description": "Validate server TLS certificates. Keep true in production.",
+          "order": 17
         },
         "confluence.baseUrl": {
           "type": "string",
           "default": "https://confluence.example.com",
-          "description": "Base URL for Confluence instance. Example: https://confluence.example.com"
+          "description": "Base URL for Confluence instance. Example: https://confluence.example.com",
+          "order": 20
         },
         "confluence.username": {
           "type": "string",
           "default": "",
-          "description": "Confluence username or email for authentication."
+          "description": "Confluence username or email for authentication.",
+          "order": 21
         },
         "confluence.apiToken": {
           "type": "string",
           "default": "",
-          "description": "Confluence API token or password for authentication. Use API tokens for cloud instances."
+          "description": "Confluence API token (Cloud) or password (Server). Get API token from https://id.atlassian.com/manage/api-tokens",
+          "order": 22
         },
         "confluence.timeoutMs": {
           "type": "number",
           "default": 30000,
-          "description": "Request timeout in milliseconds for Confluence queries."
+          "description": "Request timeout in milliseconds for Confluence queries.",
+          "order": 23
         },
         "confluence.tls.certPath": {
           "type": "string",
           "default": "",
-          "description": "Optional absolute path to client certificate PEM file for mTLS with Confluence."
+          "description": "Absolute path to client certificate PEM file for mTLS with Confluence. Example: /path/to/cert.pem",
+          "order": 30
+        },
+        "confluence.tls.cert": {
+          "type": "string",
+          "default": "",
+          "description": "Client certificate in PEM format (multiline) for Confluence mTLS. Paste your certificate content here.",
+          "order": 31
         },
         "confluence.tls.keyPath": {
           "type": "string",
           "default": "",
-          "description": "Optional absolute path to client private key PEM file for mTLS."
+          "description": "Absolute path to client private key PEM file for mTLS with Confluence. Example: /path/to/key.pem",
+          "order": 32
+        },
+        "confluence.tls.key": {
+          "type": "string",
+          "default": "",
+          "description": "Client private key in PEM format (multiline) for Confluence mTLS. Paste your private key content here.",
+          "order": 33
         },
         "confluence.tls.passphrase": {
           "type": "string",
           "default": "",
-          "description": "Optional passphrase for encrypted private key."
+          "description": "Passphrase for encrypted private key.",
+          "order": 34
         },
         "confluence.tls.caPath": {
           "type": "string",
           "default": "",
-          "description": "Optional absolute path to custom CA PEM file."
+          "description": "Absolute path to custom CA certificate PEM file. Example: /path/to/ca.pem",
+          "order": 35
+        },
+        "confluence.tls.ca": {
+          "type": "string",
+          "default": "",
+          "description": "CA certificate in PEM format (multiline) for Confluence. Paste your CA certificate content here.",
+          "order": 36
         },
         "confluence.tls.rejectUnauthorized": {
           "type": "boolean",
           "default": true,
-          "description": "Whether to validate server TLS certificates. Keep true in production."
+          "description": "Validate server TLS certificates. Keep true in production.",
+          "order": 37
         }
       }
     },
