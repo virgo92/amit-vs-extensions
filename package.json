@@ -1,13 +1,30 @@
 {
   "name": "amit-vs-extensions",
-  "displayName": "Amit VS Extensions",
-  "description": "A VS Code extension scaffold for registering reusable tools. Includes a generic endpoint caller.",
-  "version": "0.0.3",
-  "publisher": "local-dev",
+  "displayName": "Tool Host - Endpoint Caller",
+  "description": "A VS Code extension that provides HTTP/HTTPS endpoint calling with TLS/mTLS support. Perfect for API development, microservices testing, and integrations.",
+  "version": "1.0.0",
+  "publisher": "amit",
   "engines": {
     "vscode": "^1.95.0"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/virgo92/amit-vs-extensions.git"
+  },
+  "keywords": [
+    "http",
+    "https",
+    "api",
+    "endpoint",
+    "tls",
+    "mtls",
+    "rest",
+    "testing",
+    "integration"
+  ],
+  "author": "Amit",
   "categories": [
+    "Debuggers",
     "Other"
   ],
   "activationEvents": [

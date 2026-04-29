@@ -1,92 +1,123 @@
 # amit-vs-extensions
 
-This repo is a starter VS Code extension where you can add your own tools.
+A VS Code extension that provides a flexible HTTP/HTTPS endpoint caller tool with support for mutual TLS (mTLS) authentication. Perfect for teams building integrations with APIs, microservices, and external systems.
 
-## What is included right now
+## Features
 
-- A command: `Tool Host: Call Endpoint`
-- A generic endpoint caller with configurable:
-  - Base URL
-  - Client cert path
-  - Client key path
-  - Key passphrase (optional)
-  - CA path (optional)
-  - TLS verification toggle
+- **HTTP/HTTPS Endpoint Caller** - Make HTTP requests directly from VS Code
+- **Mutual TLS (mTLS) Support** - Secure authentication with certificate-based client credentials
+- **Configurable Settings** - Custom base URLs, timeouts, and certificate paths
+- **GitHub Copilot Integration** - Use as a language model tool for AI-assisted development
+- **Error Handling** - Comprehensive error reporting and validation
 
-## Run locally
+## Quick Start
 
-1. Install dependencies:
+### Installation
+
+1. Clone or open this project in VS Code
+2. Install dependencies:
    ```bash
    npm install
    ```
-2. Open this folder in VS Code.
-3. Press `F5` to launch an Extension Development Host.
-4. In the new window, run command palette: `Tool Host: Call Endpoint`.
+3. Press `F5` to launch the Extension Development Host
 
-## Settings
+### Basic Usage
 
-Search for `Tool Host` in VS Code settings or set in `settings.json`:
+1. Open Command Palette (`Cmd+Shift+P` on macOS, `Ctrl+Shift+P` on Windows/Linux)
+2. Run "Tool Host: Call Endpoint"
+3. Select HTTP method (GET, POST, PUT, PATCH, DELETE)
+4. Enter the endpoint path (e.g., `/api/users`)
+5. Optionally provide a JSON request body
+
+### Configuration
+
+Configure the extension via VS Code settings (`settings.json`):
 
 ```json
 {
   "toolHost.baseUrl": "https://api.example.com",
-  "toolHost.timeoutMs": 30000,
-  "toolHost.tls.certPath": "/absolute/path/client-cert.pem",
-  "toolHost.tls.keyPath": "/absolute/path/client-key.pem",
-  "toolHost.tls.passphrase": "",
-  "toolHost.tls.caPath": "",
-  "toolHost.tls.rejectUnauthorized": true
+  "toolHost.timeoutMs": 30000
 }
 ```
 
-## Extend with more tools
-
-- Add each new tool module under `tools/`.
-- Register commands in `src/extension.js`.
-- Add command + config metadata in `package.json`.
-
-## Copilot integration note
-
-This scaffold creates callable extension commands and a tool module. For direct Copilot tool invocation, the next step is wiring these tool modules to the VS Code language model/tool APIs supported by your target VS Code + GitHub Copilot version.
-
-## Local TLS test setup (dummy endpoint + certs)
-
-Generate local test certs:
-
-```bash
-./scripts/generate-test-certs.sh
-```
-
-Start mock HTTPS API (requires client cert by default):
-
-```bash
-node scripts/mock-https-server.js
-```
-
-Test with curl (mTLS):
-
-```bash
-curl --cacert certs/ca.cert.pem \
-  --cert certs/client.cert.pem \
-  --key certs/client.key.pem \
-  https://localhost:8443/health
-
-curl --cacert certs/ca.cert.pem \
-  --cert certs/client.cert.pem \
-  --key certs/client.key.pem \
-  -H 'Content-Type: application/json' \
-  -d '{"hello":"from-curl"}' \
-  https://localhost:8443/echo
-```
-
-Use these extension settings for this local server:
+#### With TLS/mTLS
 
 ```json
 {
-  "toolHost.baseUrl": "https://localhost:8443",
-  "toolHost.tls.certPath": "/Users/amitshukla/Documents/amit-vs-extensions/certs/client.cert.pem",
-  "toolHost.tls.keyPath": "/Users/amitshukla/Documents/amit-vs-extensions/certs/client.key.pem",
-  "toolHost.tls.caPath": "/Users/amitshukla/Documents/amit-vs-extensions/certs/ca.cert.pem",
+  "toolHost.baseUrl": "https://secure-api.example.com",
+  "toolHost.timeoutMs": 30000,
+  "toolHost.tls.certPath": "/absolute/path/to/client-cert.pem",
+  "toolHost.tls.keyPath": "/absolute/path/to/client-key.pem",
+  "toolHost.tls.passphrase": "",
+  "toolHost.tls.caPath": "/absolute/path/to/ca.pem",
   "toolHost.tls.rejectUnauthorized": true
 }
 ```
+
+## Configuration Reference
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `toolHost.baseUrl` | string | `https://api.example.com` | Base URL for API requests |
+| `toolHost.timeoutMs` | number | `30000` | Request timeout in milliseconds |
+| `toolHost.tls.certPath` | string | `` | Path to client certificate (PEM) for mTLS |
+| `toolHost.tls.keyPath` | string | `` | Path to client private key (PEM) for mTLS |
+| `toolHost.tls.passphrase` | string | `` | Passphrase for encrypted private key |
+| `toolHost.tls.caPath` | string | `` | Path to custom CA certificate (PEM) |
+| `toolHost.tls.rejectUnauthorized` | boolean | `true` | Validate server TLS certificates (keep true in production) |
+
+## Architecture
+
+```
+src/
+├── extension.js       # Main extension entry point and command handlers
+tools/
+├── endpointTool.js    # HTTP/HTTPS endpoint caller implementation
+dev/
+├── generate-test-certs.sh    # Development certificate generation
+├── mock-https-server.js      # Test HTTPS server with mTLS support
+└── DEV_SETUP.md       # Development setup instructions
+```
+
+## Development
+
+For local development and testing, see the [Development Setup Guide](./dev/DEV_SETUP.md).
+
+To contribute, please read [CONTRIBUTING.md](./CONTRIBUTING.md).
+
+## Use Cases
+
+- **API Development** - Test endpoints during development
+- **Microservices** - Call other services directly from your editor
+- **Integrations** - Build and test integration workflows
+- **Debugging** - Validate endpoint behavior during troubleshooting
+- **Automation** - Chain requests using VS Code tasks or scripts
+
+## Security
+
+- Supports certificate-based authentication (mTLS)
+- Validates server TLS certificates by default
+- Handles sensitive credentials securely
+- All requests are made over HTTPS when configured
+- No data is stored or logged beyond the request/response
+
+## Requirements
+
+- VS Code 1.95.0 or higher
+- Node.js 14+ (for development)
+
+## License
+
+MIT License - See [LICENSE](./LICENSE) file for details
+
+## Support
+
+For issues, questions, or feature requests, please open an issue on GitHub.
+
+## Roadmap
+
+- [ ] Request history and replay
+- [ ] Request templating with variables
+- [ ] Response formatting and syntax highlighting
+- [ ] Export capabilities (cURL, Postman, etc.)
+- [ ] Built-in API documentation viewer
