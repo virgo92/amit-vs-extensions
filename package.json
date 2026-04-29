@@ -1,0 +1,128 @@
+{
+  "name": "amit-vs-extensions",
+  "displayName": "Amit VS Extensions",
+  "description": "A VS Code extension scaffold for registering reusable tools. Includes a generic endpoint caller.",
+  "version": "0.0.3",
+  "publisher": "local-dev",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:toolHost.callEndpoint",
+    "onLanguageModelTool:amit-vs-extensions_callEndpoint"
+  ],
+  "main": "./src/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "toolHost.callEndpoint",
+        "title": "Tool Host: Call Endpoint"
+      }
+    ],
+    "configuration": {
+      "title": "Tool Host",
+      "properties": {
+        "toolHost.baseUrl": {
+          "type": "string",
+          "default": "https://api.example.com",
+          "description": "Base URL for the endpoint caller tool. Example: https://api.example.com"
+        },
+        "toolHost.timeoutMs": {
+          "type": "number",
+          "default": 30000,
+          "description": "Request timeout in milliseconds."
+        },
+        "toolHost.tls.certPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional absolute path to client certificate PEM file for mTLS."
+        },
+        "toolHost.tls.keyPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional absolute path to client private key PEM file for mTLS."
+        },
+        "toolHost.tls.passphrase": {
+          "type": "string",
+          "default": "",
+          "description": "Optional passphrase for encrypted private key."
+        },
+        "toolHost.tls.caPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional absolute path to custom CA PEM file."
+        },
+        "toolHost.tls.rejectUnauthorized": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to validate server TLS certificates. Keep true in production."
+        }
+      }
+    },
+    "languageModelTools": [
+      {
+        "name": "amit-vs-extensions_callEndpoint",
+        "displayName": "Call Endpoint",
+        "toolReferenceName": "callEndpoint",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(cloud)",
+        "userDescription": "Call an HTTP/HTTPS endpoint using toolHost settings.",
+        "modelDescription": "Calls an HTTP or HTTPS endpoint using url, endpoint, or path. If target is omitted it defaults to /. Supports methods GET, POST, PUT, PATCH, DELETE. Optional JSON body. Uses configured TLS cert/key/CA from toolHost settings. Return status, headers, and body text.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "description": "HTTP method to use. Defaults to GET.",
+              "default": "GET",
+              "enum": [
+                "GET",
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+              ]
+            },
+            "url": {
+              "type": "string",
+              "description": "Optional full URL, for example https://localhost:8443/health. Takes priority over endpoint/path."
+            },
+            "endpoint": {
+              "type": "string",
+              "description": "Optional alias for path. Relative path such as /health."
+            },
+            "path": {
+              "type": "string",
+              "description": "Optional path relative to toolHost.baseUrl. Defaults to / if omitted.",
+              "default": "/"
+            },
+            "body": {
+              "type": [
+                "object",
+                "array",
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ],
+              "description": "Optional request body. Usually JSON for POST/PUT/PATCH."
+            }
+          },
+          "required": []
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "lint": "echo 'No lint configured'",
+    "test": "echo 'No tests configured'",
+    "package": "npx @vscode/vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.16.10",
+    "@types/vscode": "^1.95.0"
+  }
+}
